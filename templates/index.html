@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4f6ef7">
+  <title>myschedule · 나의 일주일</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="/" aria-label="myschedule 홈"><span class="brand-icon" aria-hidden="true">m<span>·</span></span>my<span>schedule</span></a>
+    <div class="header-caption">조금 더 여유로운 일주일</div>
+    <span class="personal-badge"><span></span> MY PERSONAL PLANNER</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">YOUR WEEK, AT A GLANCE</p><h1>나의 일주일<span>.</span></h1><p class="subtitle">해야 할 일도, 소중한 약속도. 한눈에 담아보세요.</p></div>
+      <button id="new-event" class="button primary"><span aria-hidden="true">＋</span> 새 일정 만들기</button>
+    </section>
+    <section class="planner" aria-label="주간 일정 관리">
+      <div class="toolbar">
+        <div class="week-navigation">
+          <button id="today" class="button secondary">오늘</button>
+          <div class="arrows"><button id="prev" class="icon-button" aria-label="이전 주">‹</button><button id="next" class="icon-button" aria-label="다음 주">›</button></div>
+          <h2 id="week-title"></h2>
+          <label class="date-jump" title="날짜로 이동"><span class="sr-only">이동할 날짜</span><input id="jump-date" type="date" aria-label="이동할 날짜"></label>
+        </div>
+        <div class="week-badge">주간 보기 <span aria-hidden="true">▦</span></div>
+      </div>
+      <div class="summary" aria-live="polite">
+        <span><i class="dot blue"></i>일정 <strong id="event-count">0</strong></span>
+        <span><i class="dot purple"></i>할 일 <strong id="task-count">0</strong></span>
+        <span><i class="dot green"></i>완료 <strong id="done-count">0</strong></span>
+        <span id="timezone" class="timezone"></span>
+      </div>
+      <div id="status" role="status" hidden></div>
+      <div class="calendar-scroll" id="calendar-scroll" tabindex="0" aria-label="시간별 주간 달력. 가로와 세로로 스크롤할 수 있습니다.">
+        <div class="calendar">
+          <div class="day-headings" id="day-headings"><div class="time-heading">TIME</div></div>
+          <div class="week-body">
+            <div class="time-axis" id="time-axis" aria-hidden="true"></div>
+            <div id="day-columns" class="day-columns"></div>
+          </div>
+        </div>
+      </div>
+      <footer class="calendar-footer"><span><span class="hint-icon">↖</span> 날짜 또는 시간 칸을 눌러 일정을 추가하세요.</span><span>작은 계획이 만드는 좋은 하루</span></footer>
+    </section>
+    <p class="storage-note">내 계획은 이 서버의 SQLite에 저장됩니다. <span>Google 스타일 달력 · 계정 연동 없음</span></p>
+  </main>
+  <dialog id="event-dialog" aria-labelledby="dialog-title">
+    <form id="event-form">
+      <div class="dialog-header"><div><p class="eyebrow">MAKE TIME FOR WHAT MATTERS</p><h2 id="dialog-title">새 일정 만들기</h2></div><button type="button" class="icon-button" id="close-dialog" aria-label="닫기">×</button></div>
+      <fieldset class="kind-selector"><legend class="sr-only">등록 종류</legend><label><input type="radio" name="kind" value="event" checked><span>일정</span></label><label><input type="radio" name="kind" value="task"><span>할 일</span></label></fieldset>
+      <label class="field">제목<input name="title" id="event-title" maxlength="100" placeholder="어떤 계획이 있나요?" required autocomplete="off"></label>
+      <label class="field">날짜<input type="date" name="date" required></label>
+      <div class="time-fields"><label class="field">시작 시간<input type="time" name="start_time" required></label><span>—</span><label class="field">종료 시간<input type="time" name="end_time" required></label></div>
+      <fieldset class="color-selector"><legend>일정 색상</legend>
+        {% for name, hex in colors.items() %}
+        <label style="--swatch: {{ hex }}"><input type="radio" name="color" value="{{ name }}" aria-label="{{ {'blue': '파랑', 'purple': '보라', 'green': '초록', 'orange': '주황', 'pink': '분홍', 'slate': '회색'}[name] }}" {% if loop.first %}checked{% endif %}><span></span></label>
+        {% endfor %}
+      </fieldset>
+      <label class="field">메모 <span class="optional">선택</span><textarea name="notes" rows="3" maxlength="2000" placeholder="기억하고 싶은 내용을 남겨보세요."></textarea></label>
+      <label id="completed-field" class="completed-field" hidden><input name="completed" type="checkbox"> 이 할 일을 완료했어요</label>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" id="delete-event" class="button danger" hidden>삭제</button><span></span><button type="button" id="cancel-dialog" class="button secondary">취소</button><button id="save-event" type="submit" class="button primary">저장하기</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
