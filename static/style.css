@@ -94,7 +94,8 @@ fieldset { margin: 0; padding: 0; border: 0; }
 .kind-selector input:checked + span { background: white; box-shadow: 0 1px 5px #1f2c5110; color: var(--primary); font-weight: 700; }
 .kind-selector input:focus-visible + span, .color-selector input:focus-visible + span { outline: 3px solid #aebeff; outline-offset: 2px; }
 .field { display: block; font-size: 12px; font-weight: 500; margin: 0 0 17px; }
-.field input, .field textarea { display: block; width: 100%; padding: 11px 12px; border: 1px solid #dfe4ee; border-radius: 8px; margin-top: 7px; background: white; color: #414b64; font-size: 13px; }
+.field input, .field textarea, .field select { display: block; width: 100%; padding: 11px 12px; border: 1px solid #dfe4ee; border-radius: 8px; margin-top: 7px; background: white; color: #414b64; font-size: 13px; }
+.repeat-hint { color: #858da0; font-size: 11px; line-height: 1.8; margin: -4px 0 20px; }
 .field input::placeholder, .field textarea::placeholder { color: #acb3c2; }
 .field textarea { resize: vertical; }
 .optional { font-size: 10px; color: #a9b0bf; font-weight: 400; margin-left: 5px; }

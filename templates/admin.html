@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>myschedule · 관리</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+  <script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="/" aria-label="myschedule 홈"><span class="brand-icon" aria-hidden="true">m<span>·</span></span>my<span>schedule</span></a>
+    <span class="header-caption">데이터 백업 / 복원</span>
+    <a class="button secondary calendar-link" href="/">주간 달력으로</a>
+  </header>
+  <main class="admin-main">
+    <section class="intro">
+      <div><p class="eyebrow">PLANNER SETTINGS</p><h1>데이터 관리<span>.</span></h1><p class="subtitle">소중한 일정을 백업하고 복원하세요.</p></div>
+    </section>
+    <p class="admin-notice">개인용 관리 화면입니다. 별도 인증이 없으므로 신뢰할 수 있는 환경에서만 사용하세요.</p>
+    <div class="admin-grid">
+      <section class="admin-card" aria-labelledby="backup-heading">
+        <h2 id="backup-heading">JSON 백업 / 복원</h2>
+        <p class="card-description">전체 일정과 할 일의 날짜·시간·색상·메모·완료 상태를 JSON 파일로 보관하고 복원합니다.</p>
+        <div class="backup-section">
+          <h3>데이터 백업</h3>
+          <p>현재 저장된 모든 항목을 내려받습니다. 백업 파일에는 개인 일정이 포함되므로 안전한 곳에 보관하세요.</p>
+          <button type="button" class="button secondary" id="download-backup">JSON 백업 다운로드</button>
+          <p id="backup-status" class="admin-status" role="status" hidden></p>
+        </div>
+        <div class="backup-section">
+          <h3>데이터 복원</h3>
+          <p class="restore-warning">복원하면 현재 데이터 전체가 백업 내용으로 교체됩니다. 빈 백업을 복원하면 모든 항목이 삭제됩니다. 먼저 현재 데이터를 백업하세요.</p>
+          <form id="restore-form">
+            <label class="field">백업 파일 (최대 32 MiB)<input type="file" id="backup-file" accept=".json,application/json" required></label>
+            <p id="file-summary" class="field-hint" role="status">myschedule에서 다운로드한 JSON 파일을 선택하세요.</p>
+            <label class="restore-consent"><input type="checkbox" id="restore-consent" required> 현재 데이터가 모두 교체되는 것을 이해했습니다.</label>
+            <button type="submit" class="button danger" id="restore-button" disabled>백업으로 전체 복원</button>
+          </form>
+          <p id="restore-status" class="admin-status" role="status" hidden></p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

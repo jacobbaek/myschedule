@@ -202,13 +202,24 @@ function openEditor(date, start, event = null) {
     form.elements.namedItem(name).value = values[name];
   }
   form.elements.completed.checked = !!values.completed;
-  updateKind();
+  form.elements.until.value = date;
+  updateFormState();
   dialog.showModal();
   $("#event-title").focus();
 }
 
-function updateKind() {
-  $("#completed-field").hidden = form.elements.kind.value !== "task";
+function updateFormState() {
+  const repeating = !editingId && form.elements.frequency.value !== "none";
+  $("#repeat-options").hidden = !!editingId;
+  form.elements.frequency.disabled = !!editingId;
+  $("#repeat-until-field").hidden = !repeating;
+  form.elements.until.disabled = !repeating;
+  form.elements.until.required = repeating;
+  form.elements.until.min = form.elements.date.value;
+  $("#repeat-hint").hidden = !repeating;
+  $("#single-edit-note").hidden = !editingId;
+  $("#completed-field").hidden = form.elements.kind.value !== "task" || repeating;
+  form.elements.completed.disabled = repeating;
 }
 
 function setSaving(value) {
@@ -226,15 +237,22 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (saving) return;
   const data = Object.fromEntries(new FormData(form));
-  data.completed = form.elements.completed.checked;
+  const repeating = !editingId && data.frequency !== "none";
+  data.completed = !repeating && form.elements.completed.checked;
   if (data.start_time >= data.end_time) {
     formError(new Error("종료 시간은 시작 시간보다 늦어야 합니다. 자정을 넘는 일정은 나누어 등록해 주세요."));
     return;
   }
+  if (repeating && (!data.until || data.until < data.date)) {
+    formError(new Error("반복 종료일은 시작일 이후로 지정해 주세요."));
+    return;
+  }
+  if (repeating && !window.confirm(`${data.date}부터 ${data.until}까지 반복 등록할까요?\n날짜별 독립 항목으로 생성되며, 수정·삭제는 개별적으로 진행합니다.`)) return;
   setSaving(true);
   $("#form-error").hidden = true;
   try {
-    await api(editingId ? `/api/events/${editingId}` : "/api/events", { method: editingId ? "PUT" : "POST", body: JSON.stringify(data) });
+    const url = editingId ? `/api/events/${editingId}` : repeating ? "/api/events/repeat" : "/api/events";
+    await api(url, { method: editingId ? "PUT" : "POST", body: JSON.stringify(data) });
     selectedDate = new Date(`${data.date}T12:00:00`);
     dialog.close();
     await loadWeek();
@@ -261,7 +279,7 @@ $("#delete-event").addEventListener("click", async () => {
 
 for (const selector of ["#close-dialog", "#cancel-dialog"]) $(selector).addEventListener("click", () => dialog.close());
 dialog.addEventListener("cancel", (event) => { if (saving) event.preventDefault(); });
-form.addEventListener("change", updateKind);
+form.addEventListener("change", updateFormState);
 $("#new-event").addEventListener("click", () => openEditor(dateKey(selectedDate), 9 * 60));
 $("#prev").addEventListener("click", () => { selectedDate = addDays(selectedDate, -7); loadWeek(); });
 $("#next").addEventListener("click", () => { selectedDate = addDays(selectedDate, 7); loadWeek(); });

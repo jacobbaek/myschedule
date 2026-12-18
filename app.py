@@ -1,7 +1,8 @@
 import os
 import re
 import sqlite3
-from datetime import date, time
+from calendar import monthrange
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
 from flask import Flask, g, jsonify, render_template, request
@@ -108,9 +109,117 @@ def create_app(test_config=None):
         event["completed"] = bool(event["completed"])
         return event
 
+    @app.before_request
+    def restore_upload_limit():
+        if request.endpoint == "restore_backup":
+            request.max_content_length = 32 * 1024 * 1024
+
     @app.get("/")
     def index():
         return render_template("index.html", colors=COLORS)
+
+    @app.get("/admin")
+    def admin():
+        return render_template("admin.html", colors=COLORS)
+
+    @app.post("/api/events/repeat")
+    def create_repeated_events():
+        data = request.get_json()
+        try:
+            values = validate_event(data)
+            start = read_date(data["date"])
+            until = read_date(data.get("until"))
+            if not 0 <= (until - start).days <= 3660:
+                raise ValueError("종료일은 시작일 이후, 시작일로부터 3,660일 이내로 지정해 주세요.")
+            frequency = data.get("frequency")
+            if frequency not in ("daily", "weekly", "monthly"):
+                raise ValueError("매일, 매주 또는 매월 반복을 선택해 주세요.")
+            dates = []
+            if frequency == "monthly":
+                month = start.year * 12 + start.month - 1
+                last_month = until.year * 12 + until.month - 1
+                for current in range(month, last_month + 1):
+                    year, zero_month = divmod(current, 12)
+                    month_number = zero_month + 1
+                    if start.day <= monthrange(year, month_number)[1]:
+                        occurrence = date(year, month_number, start.day)
+                        if occurrence <= until:
+                            dates.append(occurrence.isoformat())
+            else:
+                step = 1 if frequency == "daily" else 7
+                dates = [
+                    (start + timedelta(days=offset)).isoformat()
+                    for offset in range(0, (until - start).days + 1, step)
+                ]
+        except ValueError as exc:
+            return jsonify(error=str(exc)), 400
+        db = get_db()
+        with db:
+            db.executemany(
+                """INSERT INTO events
+                (title, date, start_time, end_time, kind, color, notes, completed)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                [(values[0], day, *values[2:7], 0) for day in dates],
+            )
+        return jsonify(created=len(dates), first_date=dates[0], last_date=dates[-1]), 201
+
+    @app.get("/api/admin/backup")
+    def download_backup():
+        rows = get_db().execute("SELECT * FROM events ORDER BY id").fetchall()
+        response = jsonify(
+            format="myschedule",
+            version=1,
+            exported_at=datetime.now(timezone.utc).isoformat(),
+            events=[serialize(row) for row in rows],
+        )
+        response.headers["Content-Disposition"] = (
+            f'attachment; filename="myschedule-{date.today().isoformat()}.json"'
+        )
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.post("/api/admin/restore")
+    def restore_backup():
+        data = request.get_json()
+        try:
+            if (
+                not isinstance(data, dict)
+                or data.get("format") != "myschedule"
+                or type(data.get("version")) is not int
+                or data["version"] != 1
+                or not isinstance(data.get("events"), list)
+            ):
+                raise ValueError("지원하는 myschedule JSON 백업 파일이 아닙니다.")
+            rows = []
+            ids = set()
+            fields = {
+                "id", "title", "date", "start_time", "end_time",
+                "kind", "color", "notes", "completed",
+            }
+            for index, event in enumerate(data["events"], start=1):
+                if not isinstance(event, dict) or set(event) != fields:
+                    raise ValueError(f"{index}번째 항목의 필드가 올바르지 않습니다.")
+                event_id = event["id"]
+                if (
+                    type(event_id) is not int
+                    or not 1 <= event_id <= 9223372036854775807
+                    or event_id in ids
+                ):
+                    raise ValueError(f"{index}번째 항목의 ID가 잘못되었거나 중복되었습니다.")
+                rows.append((event_id, *validate_event(event)))
+                ids.add(event_id)
+        except ValueError as exc:
+            return jsonify(error=str(exc)), 400
+        db = get_db()
+        with db:
+            db.execute("DELETE FROM events")
+            db.executemany(
+                """INSERT INTO events
+                (id, title, date, start_time, end_time, kind, color, notes, completed)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                rows,
+            )
+        return jsonify(restored=len(rows))
 
     @app.get("/api/events")
     def list_events():

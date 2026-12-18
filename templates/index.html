@@ -56,6 +56,12 @@
       <label class="field">제목<input name="title" id="event-title" maxlength="100" placeholder="어떤 계획이 있나요?" required autocomplete="off"></label>
       <label class="field">날짜<input type="date" name="date" required></label>
       <div class="time-fields"><label class="field">시작 시간<input type="time" name="start_time" required></label><span>—</span><label class="field">종료 시간<input type="time" name="end_time" required></label></div>
+      <div id="repeat-options">
+        <label class="field">반복<select name="frequency"><option value="none">반복 안 함</option><option value="daily">매일</option><option value="weekly">매주 (같은 요일)</option><option value="monthly">매월 (같은 날짜)</option></select></label>
+        <label id="repeat-until-field" class="field" hidden>반복 종료일 (포함)<input type="date" name="until" disabled></label>
+        <p id="repeat-hint" class="repeat-hint" hidden>시작일로부터 최대 3,660일까지 등록할 수 있습니다. 매월 해당 날짜가 없는 달은 건너뜁니다. 날짜별 독립 항목으로 생성되어 개별 수정·삭제하며, 할 일은 모두 미완료로 생성됩니다.</p>
+      </div>
+      <p id="single-edit-note" class="repeat-hint" hidden>이 날짜의 항목만 수정됩니다. 반복 항목도 날짜별로 개별 수정·삭제합니다.</p>
       <fieldset class="color-selector"><legend>일정 색상</legend>
         {% for name, hex in colors.items() %}
         <label style="--swatch: {{ hex }}"><input type="radio" name="color" value="{{ name }}" aria-label="{{ {'blue': '파랑', 'purple': '보라', 'green': '초록', 'orange': '주황', 'pink': '분홍', 'slate': '회색'}[name] }}" {% if loop.first %}checked{% endif %}><span></span></label>

@@ -1,0 +1,17 @@
+.admin-main { max-width: 800px; }
+.calendar-link { margin-left: auto; text-decoration: none; }
+.admin-notice { color: #8a6743; background: #fff7e9; border: 1px solid #f1e4cc; padding: 13px 17px; border-radius: 9px; font-size: 12px; line-height: 1.8; margin-bottom: 22px; }
+.admin-grid { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+.admin-card { padding: 28px; border: 1px solid var(--line); background: white; border-radius: 16px; }
+.admin-card h2 { font-size: 19px; margin: 0 0 12px; letter-spacing: -.5px; }
+.card-description { font-size: 12px; color: #858da0; line-height: 1.9; margin: 0 0 25px; }
+.field-hint { color: #858da0; font-size: 11px; line-height: 1.8; margin: -4px 0 22px; overflow-wrap: anywhere; }
+.backup-section + .backup-section { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 24px; }
+.backup-section h3 { font-size: 14px; margin: 0 0 12px; }
+.backup-section > p { font-size: 12px; line-height: 1.9; color: #858da0; margin-bottom: 20px; }
+.backup-section .restore-warning { color: #b15a60; background: #fff4f4; border-radius: 8px; padding: 12px; }
+.restore-consent { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.8; color: #68738c; margin: 0 0 20px; }
+.restore-consent input { margin-top: 4px; }
+.admin-status { font-size: 12px; line-height: 1.8; background: #edf8f3; color: #24765d; border-radius: 8px; padding: 12px; overflow-wrap: anywhere; }
+.admin-status.error { background: #fff1f2; color: #bc434a; }
+@media (max-width: 800px) { .admin-card { padding: 22px; }.calendar-link { font-size: 10px; } }
